@@ -68,6 +68,31 @@ components:
         grafana_component_name: grafana
 ```
 
+### Rotating the key before it expires
+
+By default, the key is flagged for rotation when it expires (`minutes_to_live`, 30 days),
+so drift detection only reports the rotation after the key has stopped working.
+Set `rotation_minutes` lower than `minutes_to_live` to rotate the key while it is still valid.
+Choose a value that leaves at least one drift detection run before the key expires.
+For example, with weekly drift detection, rotate at day 21 of 30:
+
+```yaml
+components:
+  terraform:
+    grafana/api-key:
+      metadata:
+        component: managed-grafana/api-key
+      vars:
+        enabled: true
+        grafana_component_name: grafana
+        minutes_to_live: 43200 # 30 days
+        rotation_minutes: 30240 # 21 days
+```
+
+Setting or changing `rotation_minutes` on an existing deployment can rotate the key soon after:
+if the current key is already older than the new value, expect the key to be replaced on the first
+or second apply after the change, and update the consumers of the key accordingly.
+
 <!-- prettier-ignore-start -->
 <!-- prettier-ignore-end -->
 
@@ -140,6 +165,7 @@ components:
 | <a name="input_namespace"></a> [namespace](#input\_namespace) | ID element. Usually an abbreviation of your organization name, e.g. 'eg' or 'cp', to help ensure generated IDs are globally unique | `string` | `null` | no |
 | <a name="input_regex_replace_chars"></a> [regex\_replace\_chars](#input\_regex\_replace\_chars) | Terraform regular expression (regex) string.<br/>Characters matching the regex will be removed from the ID elements.<br/>If not set, `"/[^a-zA-Z0-9-]/"` is used to remove all characters other than hyphens, letters and digits. | `string` | `null` | no |
 | <a name="input_region"></a> [region](#input\_region) | AWS Region | `string` | n/a | yes |
+| <a name="input_rotation_minutes"></a> [rotation\_minutes](#input\_rotation\_minutes) | Specifies the time in minutes after the API key is created at which it is flagged for rotation.<br/>Set it lower than `minutes_to_live` so that drift detection reports the pending rotation while the current key is still valid.<br/>It should not be greater than `minutes_to_live` (this is not validated).<br/>If not set, defaults to `minutes_to_live`, so the key is flagged for rotation when it expires. | `number` | `null` | no |
 | <a name="input_ssm_path_format_api_key"></a> [ssm\_path\_format\_api\_key](#input\_ssm\_path\_format\_api\_key) | The path in AWS SSM to the Grafana API Key provisioned with this component | `string` | `"/grafana/%s/api_key"` | no |
 | <a name="input_stage"></a> [stage](#input\_stage) | ID element. Usually used to indicate role, e.g. 'prod', 'staging', 'source', 'build', 'test', 'deploy', 'release' | `string` | `null` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | Additional tags (e.g. `{'BusinessUnit': 'XYZ'}`).<br/>Neither the tag keys nor the tag values will be modified by this module. | `map(string)` | `{}` | no |

@@ -23,6 +23,31 @@ usage: |-
           grafana_component_name: grafana
   ```
 
+  ### Rotating the key before it expires
+
+  By default, the key is flagged for rotation when it expires (`minutes_to_live`, 30 days),
+  so drift detection only reports the rotation after the key has stopped working.
+  Set `rotation_minutes` lower than `minutes_to_live` to rotate the key while it is still valid.
+  Choose a value that leaves at least one drift detection run before the key expires.
+  For example, with weekly drift detection, rotate at day 21 of 30:
+
+  ```yaml
+  components:
+    terraform:
+      grafana/api-key:
+        metadata:
+          component: managed-grafana/api-key
+        vars:
+          enabled: true
+          grafana_component_name: grafana
+          minutes_to_live: 43200 # 30 days
+          rotation_minutes: 30240 # 21 days
+  ```
+
+  Setting or changing `rotation_minutes` on an existing deployment can rotate the key soon after:
+  if the current key is already older than the new value, expect the key to be replaced on the first
+  or second apply after the change, and update the consumers of the key accordingly.
+
   <!-- prettier-ignore-start -->
   <!-- prettier-ignore-end -->
 references:
