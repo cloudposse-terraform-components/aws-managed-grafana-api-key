@@ -5,7 +5,8 @@ locals {
 }
 
 resource "time_rotating" "ttl" {
-  rotation_minutes = var.minutes_to_live
+  # Rotate before the key expires when `rotation_minutes` is set; otherwise rotate at expiration
+  rotation_minutes = coalesce(var.rotation_minutes, var.minutes_to_live)
 }
 
 resource "time_static" "ttl" {
